@@ -1,0 +1,11 @@
+# Exact versions used to build data/clean.csv and data/folds.csv (Python 3.10+).
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+scikit-learn==1.7.2
+matplotlib==3.10.9
+seaborn==0.13.2
+jupyterlab==4.6.7
+ipykernel==7.3.0
+# The project package itself (src/mushrooms), editable so changes apply at once
+-e .
