@@ -1,0 +1,4 @@
+input_set,m,first_pc_share,Kaiser,Kaiser variance kept,Broken stick,Broken stick variance kept,Condition number (10),Condition number (10) variance kept
+numeric,10,0.259,3,0.557,0,0.0,10,1.0
+personality,7,0.324,2,0.582,0,0.0,7,1.0
+with_onehot,15,0.187,6,0.613,0,0.0,15,1.0
