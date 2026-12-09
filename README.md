@@ -38,7 +38,7 @@ scripts/
   3_pca/                  Tim       Kaiser, broken stick, condition number 10, scree plot
   4_one_attribute/        Pun       best threshold rule per attribute (baseline)
   5_models/               everyone  one model each
-  6_compare/              TBD       metrics + paired t-tests over all pred files
+  6_compare/              Tim       metrics + paired t-tests over all pred files
 notebooks/
   template.ipynb          copy to <step>_<topic>_<name>.ipynb; for exploring only
 results/
@@ -86,6 +86,20 @@ python scripts/5_models/model_logreg.py              # full run: 5 x 10 outer fo
 | 6 | Tuning, scaling, one-hot encoding and the decision threshold are fitted on the training part only (nested CV) | `model_template.py` |
 | 7 | One prediction file per model: `repeat, fold, row_id, y_true, score, y_pred, threshold, params` | `model_template.py` |
 | 8 | One comparison script computes all metrics and paired t-tests (Nadeau–Bengio correction) | `scripts/6_compare/` |
+
+## Compare the models
+
+Save your predictions as `results/predictions/pred_<model>.csv` (rule 7), then run
+
+```bash
+bash scripts/6_compare/run_all.sh
+```
+
+It picks up every `pred_*.csv`, refuses files that do not use the shared folds or the current
+`clean.csv`, and adds a dummy baseline (BA = 0.5). Name the one-attribute baseline
+`pred_one_attribute.csv`. Outputs: `6_compare_summary.csv` (mean ± SD per model),
+`6_compare_pairwise.csv` (every pair: BA difference, paired t-test, Nadeau–Bengio p, Holm-adjusted),
+`6_compare_per_fold.csv`, and figures `6_compare_folds.png`, `6_compare_roc.png`.
 
 ## Rebuild the data
 
