@@ -1,0 +1,4 @@
+input_set,balanced_accuracy_mean,balanced_accuracy_sd,sensitivity_mean,sensitivity_sd,specificity_mean,specificity_sd,AUC_mean,AUC_sd,ba_diff_vs_full,p_paired_t,p_nadeau_bengio
+all 12 attributes,0.7704,0.029,0.787,0.0572,0.7538,0.041,0.8366,0.0238,0.0,,
+without Country,0.7497,0.027,0.7788,0.0533,0.7207,0.0396,0.8087,0.027,-0.0206,6.04e-07,0.0298
+personality only,0.7023,0.0303,0.7413,0.0656,0.6634,0.0504,0.7671,0.0321,-0.0681,5.18e-16,2.69e-05

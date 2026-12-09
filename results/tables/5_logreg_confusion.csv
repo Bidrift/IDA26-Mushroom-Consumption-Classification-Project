@@ -1,0 +1,2 @@
+TP,FN,TN,FP,sensitivity,specificity,precision_PPV,NPV,accuracy,balanced_accuracy
+540.6,146.4,897.0,293.0,0.787,0.754,0.649,0.86,0.766,0.77
