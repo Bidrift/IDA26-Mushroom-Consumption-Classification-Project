@@ -24,20 +24,21 @@ Raw file: 1885 respondents × 32 columns (ID, 12 attributes, 19 drugs). No missi
 | 2 | Decode ordinal codes to integers: `Age` Ag1–Ag6 → 1–6, `Education` Ed1–Ed9 → 1–9 | integer columns | Both are ordered categories; integers keep the order so linear models, kNN and threshold rules can use it. |
 | 3 | Decode test scores: `Nscore`…`Cscore` S12–S60 → 12–60, `Impulsivity` I0–I9 → 0–9, `SS` SS00–SS10 → 0–10 | integer columns | These are raw questionnaire scores, so the number is meaningful as it is. No scaling here: scaling is fitted inside each training fold (shared rule 6). |
 | 4 | `Gender` F/M → 1/0 | integer column | Binary, so a 0/1 code loses nothing. |
-| 5 | `Country` and `Ethnicity` kept as their original codes | string columns | Nominal, with no order. They are one-hot encoded inside each model pipeline by `make_preprocessor()`, so the CSV stays readable for EDA. Small groups (Country NZ 5, IE 20; every Ethnicity except White has 33 or fewer people) are kept for now; merging them is an open choice. |
+| 5 | `Country` and `Ethnicity` kept as codes; groups with **fewer than 50 people merged into `OT`** (Country: IE 20, NZ 5 → OT; Ethnicity: AS, BA, BL, WA, WB → OT). Original codes kept in `Country_raw`, `Ethnicity_raw` | string columns: Country UK 1044, US 551, OT 143, CA 87, AU 52; Ethnicity WH 1715, OT 162 | Nominal, with no order, one-hot encoded inside each model pipeline by `make_preprocessor()`. With 3–20 people a group has only a handful of people per training fold, so its coefficient or split is noise. The rule depends only on group size, fixed before looking at mushroom use, so it does not use the target. Cost: non-white groups that differ from each other are pooled; their separate rates stay visible in EDA through the `_raw` columns. |
 | 6 | Keep only the 12 attributes; drop the other 18 drug columns | 12 inputs | Other drug use is strongly linked to mushroom use and would not be known when screening a new person, so using it would leak the answer (shared rule 3). |
-| 7 | Binary target `y` from `Mushrooms` | see below | The task is binary classification; the cut was chosen by class balance. |
-| 8 | Stratified 10-fold CV repeated 5 times, seed 42 → `folds.csv` | 50 outer splits | One shared set of folds so every model is tested on exactly the same rows and paired t-tests are valid (shared rule 4). Stratification keeps the user share at 47.3–47.9 % in every fold. |
+| 7 | Binary target `y` from `Mushrooms`: decade-based, CL2–CL6 = user | see below | The task is binary classification; the decade cut is the main definition of Fehrman et al. |
+| 8 | Stratified 10-fold CV repeated 5 times, seed 42 → `folds.csv` | 50 outer splits | One shared set of folds so every model is tested on exactly the same rows and paired t-tests are valid (shared rule 4). Stratification keeps the user share at 36.4–36.7 % in every fold. |
 
 ## Target choice
 
-`y = 1` if the respondent has **ever used** mushrooms (CL1–CL6), `y = 0` if never (CL0).
-This is the cut closest to 50/50 among the six possible cuts:
+`y = 1` if the respondent used mushrooms **in the last decade** (CL2–CL6), `y = 0` if never or
+more than a decade ago (CL0–CL1). This is the decade-based definition used as the main one by
+Fehrman et al. (the group agreed on it on 9 Dec). The six possible cuts:
 
 | Cut | User means | Users | Non-users | User share |
 |-----|------------|------:|----------:|-----------:|
-| **CL1** | **used at least once (ever)** | **895** | **982** | **47.7 %** |
-| CL2 | used in the last decade | 687 | 1190 | 36.6 % |
+| CL1 | used at least once (ever) | 895 | 982 | 47.7 % |
+| **CL2** | **used in the last decade** | **687** | **1190** | **36.6 %** |
 | CL3 | used in the last year | 428 | 1449 | 22.8 % |
 | CL4 | used in the last month | 156 | 1721 | 8.3 % |
 | CL5 | used in the last week | 42 | 1835 | 2.2 % |
@@ -45,10 +46,10 @@ This is the cut closest to 50/50 among the six possible cuts:
 
 (After removing the 8 Semer over-claimers. Also saved as `results/tables/1_target_balance.csv`.)
 
-**This differs from shared rule 1 in the plan (decade-based, CL2–CL6).** The decade split is
-the main definition in the Fehrman et al. paper. To use it instead, run
-`python scripts/1_prepare/prepare.py --cut 2`; everything downstream reads `y` from `clean.csv`,
-so no other code changes.
+36.6 % users is a mild imbalance; balanced accuracy (shared rule 5) and the threshold tuned on
+the training part (rule 6) handle it. CL1 ("ever used", the most balanced cut) can be used as a
+sensitivity check with `python scripts/1_prepare/prepare.py --cut 1`; everything downstream reads
+`y` from `clean.csv`, so no other code changes.
 
 ## Output files
 
@@ -64,8 +65,10 @@ so no other code changes.
 | `Nscore` `Escore` `Oscore` `Ascore` `Cscore` | int | NEO-FFI-R neuroticism, extraversion, openness, agreeableness, conscientiousness |
 | `Impulsivity` | 0–9 | BIS-11 based impulsivity |
 | `SS` | 0–10 | ImpSS sensation seeking |
-| `Country` | str | UK, US, CA, AU, IE, NZ, OT (other) |
-| `Ethnicity` | str | WH white, AS asian, BL black, BA mixed black/asian, WA mixed white/asian, WB mixed white/black, OT other |
+| `Country` | str | UK, US, CA, AU, OT (other, incl. IE and NZ) |
+| `Ethnicity` | str | WH white, OT other (all non-white groups) |
+| `Country_raw` | str | original code: UK, US, CA, AU, IE, NZ, OT. **EDA only, not a feature** |
+| `Ethnicity_raw` | str | original code: WH, AS, BL, BA, WA, WB, OT. **EDA only, not a feature** |
 | `Mushrooms_level` | 0–6 | raw CL level. **For EDA only, never a model input** (it is the answer) |
 | `y` | 0/1 | target |
 

@@ -49,9 +49,11 @@ NUMERIC_FEATURES = [
 # Nominal attributes, kept as their original codes (strings); encode inside the
 # model pipeline with make_preprocessor().
 CATEGORICAL_FEATURES = [
-    "Country",      # UK, US, CA, AU, IE, NZ, OT
-    "Ethnicity",    # WH, AS, BL, BA, WA, WB, OT
+    "Country",      # UK, US, CA, AU, OT (IE, NZ merged into OT: < 50 people)
+    "Ethnicity",    # WH, OT (every non-white group has < 50 people)
 ]
+# Original codes before merging small groups; for EDA only, never a feature.
+RAW_CATEGORICAL = ["Country_raw", "Ethnicity_raw"]
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES  # the 12 input attributes
 
 # --------------------------------------------------------------------------

@@ -2,6 +2,7 @@
 
 Binary classification: predict whether a person has used magic mushrooms from 12 attributes
 (demographics + personality scores) in the Fehrman et al. drug consumption data (1877 people after cleaning).
+Target: used in the last decade (CL2–CL6) vs not, 36.6 % users.
 
 Deadlines: presentation 14 or 17 Dec 2026 (15 + 5 min) · PDF report on Canvas by 20 Dec 2026 23:59.
 
@@ -77,9 +78,9 @@ python scripts/5_models/model_logreg.py              # full run: 5 x 10 outer fo
 
 | # | Rule | Where it lives |
 |---|------|----------------|
-| 1 | Target: `y = 1` if Mushrooms ≥ CL1 (ever used), 47.7 % users. Chosen as the most balanced cut; the plan said CL2 (decade) – see `docs/preprocessing.md` | `clean.csv` |
+| 1 | Target: `y = 1` if Mushrooms ≥ CL2 (decade-based, as in Fehrman et al.), 36.6 % users | `clean.csv` |
 | 2 | Semer over-claimers removed (8 people) | `clean.csv` |
-| 3 | Inputs: the 12 attributes only, never other drugs or `Mushrooms_level` | `FEATURES` in `common.py` |
+| 3 | Inputs: the 12 attributes only, never other drugs, `Mushrooms_level` or the `*_raw` columns. Country/Ethnicity groups under 50 people are merged into `OT` | `FEATURES` in `common.py` |
 | 4 | One set of folds: stratified 10-fold × 5 repeats, seed 42 | `folds.csv` |
 | 5 | Main metric balanced accuracy; also report sensitivity, specificity, AUC | comparison script |
 | 6 | Tuning, scaling, one-hot encoding and the decision threshold are fitted on the training part only (nested CV) | `model_template.py` |
@@ -89,8 +90,8 @@ python scripts/5_models/model_logreg.py              # full run: 5 x 10 outer fo
 ## Rebuild the data
 
 ```bash
-python scripts/1_prepare/prepare.py            # most balanced cut (CL1)
-python scripts/1_prepare/prepare.py --cut 2    # decade-based target instead
+python scripts/1_prepare/prepare.py            # decade-based target (CL2), groups < 50 merged
+python scripts/1_prepare/prepare.py --cut 1    # 'ever used' target, for a sensitivity check
 ```
 
 ## Data source

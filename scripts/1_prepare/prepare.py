@@ -3,15 +3,17 @@
 What it does (reasons in docs/preprocessing.md):
   1. Drops Semer over-claimers (anyone reporting use of the fictitious drug).
   2. Turns the coded attributes into numbers (Ag3 -> 3, S39 -> 39, I4 -> 4, ...);
-     Country and Ethnicity keep their original codes.
-  3. Builds the binary target y from Mushrooms: y = 1 if level >= --cut.
-     Without --cut it picks the cut whose classes are closest to 50/50.
+     Country and Ethnicity keep their codes, but groups with fewer than
+     --min-group people are merged into OT (other); the original codes stay in
+     Country_raw / Ethnicity_raw for EDA only.
+  3. Builds the binary target y from Mushrooms: y = 1 if level >= --cut
+     (default 2: decade-based, the main definition of Fehrman et al.).
   4. Keeps only the 12 attributes (no other drug columns: they leak the answer).
   5. Writes stratified 10-fold x 5 repeats with a fixed seed to folds.csv.
 
 Run from the repository root:
     python scripts/1_prepare/prepare.py
-    python scripts/1_prepare/prepare.py --cut 2        # force decade-based target
+    python scripts/1_prepare/prepare.py --cut 1        # 'ever used' target instead
 """
 from __future__ import annotations
 
@@ -40,8 +42,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--folds-out", default=FOLDS_CSV, help="output folds csv")
     p.add_argument("--balance-out", default=TABLES_DIR / "1_target_balance.csv",
                    help="output table: class balance for every possible cut")
-    p.add_argument("--cut", type=int, choices=range(1, 7), default=None,
-                   help="user = Mushrooms level >= CUT; default: the most balanced cut")
+    p.add_argument("--cut", type=int, choices=range(1, 7), default=2,
+                   help="user = Mushrooms level >= CUT; default 2 (decade-based)")
+    p.add_argument("--min-group", type=int, default=50,
+                   help="Country/Ethnicity groups smaller than this are merged into OT")
     p.add_argument("--n-splits", type=int, default=10)
     p.add_argument("--n-repeats", type=int, default=5)
     p.add_argument("--seed", type=int, default=42)
@@ -71,15 +75,20 @@ def main() -> None:
     clean["Age"] = strip_code(df["Age"], "Ag")
     clean["Gender"] = df["Gender"].map({"F": 1, "M": 0})
     clean["Education"] = strip_code(df["Education"], "Ed")
-    clean["Country"] = df["Country"]
-    clean["Ethnicity"] = df["Ethnicity"]
+    for c in ["Country", "Ethnicity"]:
+        clean[c + "_raw"] = df[c]
+        counts = df[c].value_counts()
+        small = sorted(counts[counts < a.min_group].index)
+        clean[c] = df[c].where(~df[c].isin(small), "OT")
+        print(f"{c}: merged into OT (< {a.min_group} people): {small} -> "
+              f"{clean[c].value_counts().to_dict()}")
     for c in ["Nscore", "Escore", "Oscore", "Ascore", "Cscore"]:
         clean[c] = strip_code(df[c], "S")
     clean["Impulsivity"] = strip_code(df["Impulsivity"], "I")
     clean["SS"] = strip_code(df["SS"], "SS")
     assert clean[FEATURES].notna().all().all(), "missing values after decoding"
 
-    # 3. Target: compare every cut, pick the most balanced unless --cut is given
+    # 3. Target: show every cut for the report, use --cut (default 2)
     level = strip_code(df["Mushrooms"], "CL")
     rows = []
     for cut in range(1, 7):
@@ -88,7 +97,7 @@ def main() -> None:
                      "n_user": n_pos, "n_non_user": len(level) - n_pos,
                      "user_share": round(n_pos / len(level), 3)})
     balance = pd.DataFrame(rows)
-    cut = a.cut if a.cut is not None else int(balance.loc[(balance.user_share - 0.5).abs().idxmin(), "cut"])
+    cut = a.cut
     balance["chosen"] = balance.cut == cut
     print("\nclass balance for each cut (user = level >= cut):")
     print(balance.to_string(index=False))
@@ -99,8 +108,8 @@ def main() -> None:
     print(f"\ntarget: y = 1 if Mushrooms >= CL{cut}; users {clean[TARGET].sum()} / {len(clean)}"
           f" ({clean[TARGET].mean():.1%})")
 
-    # 4. Keep only id, the 12 attributes and the target
-    clean = clean[[ROW_ID, "ID", *FEATURES, TARGET_LEVEL, TARGET]]
+    # 4. Keep only id, the 12 attributes, the raw nominal codes (EDA only) and the target
+    clean = clean[[ROW_ID, "ID", *FEATURES, "Country_raw", "Ethnicity_raw", TARGET_LEVEL, TARGET]]
     clean.to_csv(ensure_parent(a.clean_out), index=False)
     print(f"wrote {a.clean_out}: {clean.shape[0]} rows x {clean.shape[1]} columns")
 

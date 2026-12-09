@@ -1,6 +1,6 @@
 cut,user_means,n_user,n_non_user,user_share,chosen
-1,CL1-CL6 (used over a decade ago or more recent),895,982,0.477,True
-2,CL2-CL6 (used in last decade or more recent),687,1190,0.366,False
+1,CL1-CL6 (used over a decade ago or more recent),895,982,0.477,False
+2,CL2-CL6 (used in last decade or more recent),687,1190,0.366,True
 3,CL3-CL6 (used in last year or more recent),428,1449,0.228,False
 4,CL4-CL6 (used in last month or more recent),156,1721,0.083,False
 5,CL5-CL6 (used in last week or more recent),42,1835,0.022,False
