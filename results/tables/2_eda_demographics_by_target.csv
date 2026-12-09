@@ -1,0 +1,39 @@
+attribute,code,group,n,users,user_share,ci_low,ci_high,chi2_p,model_input
+Age,1,18-24,637,362,0.5683,0.5295,0.6062,0.0,True
+Age,2,25-34,480,199,0.4146,0.3714,0.4592,0.0,True
+Age,3,35-44,355,75,0.2113,0.172,0.2567,0.0,True
+Age,4,45-54,294,42,0.1429,0.1075,0.1875,0.0,True
+Age,5,55-64,93,9,0.0968,0.0518,0.1738,0.0,True
+Age,6,65+,18,0,0.0,0.0,0.1759,0.0,True
+Gender,0,Male,940,460,0.4894,0.4575,0.5213,0.0,True
+Gender,1,Female,937,227,0.2423,0.2159,0.2707,0.0,True
+Education,1,Left <16,28,10,0.3571,0.2071,0.5417,0.0,True
+Education,2,Left at 16,98,17,0.1735,0.1112,0.2604,0.0,True
+Education,3,Left at 17,29,12,0.4138,0.2551,0.5926,0.0,True
+Education,4,Left at 18,99,49,0.4949,0.3985,0.5918,0.0,True
+Education,5,Some college,503,294,0.5845,0.5409,0.6268,0.0,True
+Education,6,Prof. certificate,270,73,0.2704,0.2209,0.3263,0.0,True
+Education,7,University degree,478,147,0.3075,0.2678,0.3503,0.0,True
+Education,8,Masters,283,63,0.2226,0.178,0.2746,0.0,True
+Education,9,Doctorate,89,22,0.2472,0.1693,0.346,0.0,True
+Country,UK,UK,1044,178,0.1705,0.1489,0.1945,0.0,True
+Country,US,US,551,364,0.6606,0.6201,0.6989,0.0,True
+Country,CA,CA,87,46,0.5287,0.4249,0.6302,0.0,True
+Country,AU,AU,52,25,0.4808,0.351,0.6131,0.0,True
+Country,OT,OT,143,74,0.5175,0.4362,0.5978,0.0,True
+Ethnicity,WH,WH,1715,631,0.3679,0.3454,0.391,0.6336,True
+Ethnicity,OT,OT,162,56,0.3457,0.2768,0.4217,0.6336,True
+Country_raw,UK,UK,1044,178,0.1705,0.1489,0.1945,0.0,False
+Country_raw,US,US,551,364,0.6606,0.6201,0.6989,0.0,False
+Country_raw,CA,CA,87,46,0.5287,0.4249,0.6302,0.0,False
+Country_raw,AU,AU,52,25,0.4808,0.351,0.6131,0.0,False
+Country_raw,IE,IE,20,6,0.3,0.1455,0.519,0.0,False
+Country_raw,NZ,NZ,5,3,0.6,0.2307,0.8824,0.0,False
+Country_raw,OT,OT,118,65,0.5508,0.4609,0.6376,0.0,False
+Ethnicity_raw,WH,WH,1715,631,0.3679,0.3454,0.391,0.0003,False
+Ethnicity_raw,AS,AS,25,3,0.12,0.0417,0.2996,0.0003,False
+Ethnicity_raw,BL,BL,33,3,0.0909,0.0314,0.2357,0.0003,False
+Ethnicity_raw,BA,BA,3,2,0.6667,0.2077,0.9385,0.0003,False
+Ethnicity_raw,WA,WA,20,11,0.55,0.3421,0.7418,0.0003,False
+Ethnicity_raw,WB,WB,19,7,0.3684,0.1915,0.5896,0.0003,False
+Ethnicity_raw,OT,OT,62,30,0.4839,0.3641,0.6055,0.0003,False

@@ -1,0 +1,13 @@
+feature,type,measure,value,strength,p_value
+Country,nominal,Cramer's V,0.4646,0.4646,0.0
+SS,numeric,point-biserial r,0.3641,0.3641,0.0
+Age,numeric,point-biserial r,-0.3606,0.3606,0.0
+Oscore,numeric,point-biserial r,0.3314,0.3314,0.0
+Gender,numeric,point-biserial r,-0.2565,0.2565,0.0
+Impulsivity,numeric,point-biserial r,0.2471,0.2471,0.0
+Cscore,numeric,point-biserial r,-0.1948,0.1948,0.0
+Education,numeric,point-biserial r,-0.1277,0.1277,0.0
+Ascore,numeric,point-biserial r,-0.1155,0.1155,0.0
+Nscore,numeric,point-biserial r,0.0513,0.0513,0.0262
+Ethnicity,nominal,Cramer's V,0.013,0.013,0.574
+Escore,numeric,point-biserial r,0.0063,0.0063,0.786
